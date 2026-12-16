@@ -1,0 +1,94 @@
+name: Compilar
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./test.sh
+      - run: UNIVERSAL=1 ./build.sh
+      - run: ditto -c -k --keepParent "build/Editor PDF.app" EditorPDF-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: macos, path: EditorPDF-macOS.zip, if-no-files-found: error }
+
+  windows:
+    runs-on: windows-2022
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: jurplel/install-qt-action@v4
+        with: { version: 6.8.3, arch: win64_msvc2022_64, modules: qtpdf, cache: true }
+      - run: cmake -S qt -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure
+      - name: Probar la interfaz
+        run: |
+          ./build/editorpdf.exe --selftest qt/tests/data/contrato.pdf qt/tests/data/firma.png capturas | tee prueba.txt
+          grep "self-test passed" prueba.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: capturas-windows, path: capturas }
+      - run: cpack
+        working-directory: build
+      - name: Probar el programa ya empaquetado, sin el Qt del sistema
+        run: |
+          unzip -q build/EditorPDF-*.zip -d portable
+          env -u QT_PLUGIN_PATH -u QT_ROOT_DIR PATH=/usr/bin:/c/Windows/System32 ./portable/*/bin/editorpdf.exe --selftest qt/tests/data/contrato.pdf qt/tests/data/firma.png capturas2 | tee prueba2.txt
+          grep "self-test passed" prueba2.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: "build/EditorPDF-*.*", if-no-files-found: error }
+
+  linux-portable:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build xvfb libgl1-mesa-dev libcups2-dev libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 libxcb-image0 libxcb-render-util0 fonts-liberation
+      - uses: jurplel/install-qt-action@v4
+        with: { version: 6.8.3, arch: linux_gcc_64, modules: qtpdf, cache: true }
+      - run: cmake -S qt -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUNDLE_QT=ON
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure
+      - run: cpack
+        working-directory: build
+      - name: Probar el programa ya empaquetado, sin el Qt del sistema
+        run: |
+          mkdir portable && tar xf build/EditorPDF-*.tar.gz -C portable --strip-components=1
+          env -u LD_LIBRARY_PATH -u QT_PLUGIN_PATH xvfb-run -a portable/bin/editorpdf --selftest qt/tests/data/contrato.pdf qt/tests/data/firma.png capturas
+      - uses: actions/upload-artifact@v4
+        with: { name: linux-portable, path: "build/EditorPDF-*.tar.gz", if-no-files-found: error }
+
+  linux-deb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t editorpdf-qt qt
+      - run: docker run --rm -v "$PWD:/src:ro" -v "$PWD/salida:/out" editorpdf-qt bash /src/qt/packaging/deb.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: linux-deb, path: "salida/*.deb", if-no-files-found: error }
+
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [macos, windows, linux-portable, linux-deb]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: archivos }
+      - run: gh release create "$TAG" --repo "$REPO" --title "Editor PDF $TAG" --generate-notes archivos/macos/* archivos/windows/*.exe archivos/windows/*.zip archivos/linux-portable/* archivos/linux-deb/*
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
