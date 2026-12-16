@@ -4,7 +4,7 @@ import PDFCore
 import PDFKit
 import SwiftUI
 
-/// `EditorPDF --selftest in.pdf image.png outdir` drives the real window with synthetic events. Debug builds only.
+/// `NubaraPDF --selftest in.pdf image.png outdir` drives the real window with synthetic events. Debug builds only.
 @MainActor
 enum SelfTest {
     static func runIfAsked() {
@@ -176,7 +176,7 @@ enum SelfTest {
         m.showSignatures = true
         await wait(1); if let s = w.attachedSheet { shot("10-firmar", s) }
         Welcome.show(); await wait(0.5)
-        if let ww = NSApp.windows.first(where: { $0.title == "Editor PDF" }) { shot("11-inicio", ww) }
+        if let ww = NSApp.windows.first(where: { $0.title == "Nubara PDF" }) { shot("11-inicio", ww) }
     }
 }
 #endif

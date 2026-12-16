@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "EditorPDF",
+    name: "NubaraPDF",
     platforms: [.macOS(.v14)],
     targets: [
         .target(name: "PDFCore"),
-        .executableTarget(name: "EditorPDF", dependencies: ["PDFCore"]),
+        .executableTarget(name: "NubaraPDF", dependencies: ["PDFCore"]),
         .testTarget(name: "PDFCoreTests", dependencies: ["PDFCore"]),
     ]
 )

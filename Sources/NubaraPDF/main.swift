@@ -9,7 +9,7 @@ enum Welcome {
     static func show() {
         if window == nil {
             let w = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 560, height: 400), styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
-            w.title = "Editor PDF"
+            w.title = "Nubara PDF"
             w.titlebarAppearsTransparent = true
             w.isReleasedWhenClosed = false
             w.contentView = NSHostingView(rootView: WelcomeView())
@@ -84,14 +84,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             m.addItem(withTitle: title, action: sel, keyEquivalent: key).keyEquivalentModifierMask = mods
         }
         typealias D = EditorDocument
-        _ = menu("Editor PDF") { m in
-            add(m, "Acerca de Editor PDF", #selector(NSApplication.orderFrontStandardAboutPanel(_:)))
+        _ = menu("Nubara PDF") { m in
+            add(m, "Acerca de Nubara PDF", #selector(NSApplication.orderFrontStandardAboutPanel(_:)))
             m.addItem(.separator())
-            add(m, "Ocultar Editor PDF", #selector(NSApplication.hide(_:)), "h")
+            add(m, "Ocultar Nubara PDF", #selector(NSApplication.hide(_:)), "h")
             add(m, "Ocultar otros", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option])
             add(m, "Mostrar todo", #selector(NSApplication.unhideAllApplications(_:)))
             m.addItem(.separator())
-            add(m, "Salir de Editor PDF", #selector(NSApplication.terminate(_:)), "q")
+            add(m, "Salir de Nubara PDF", #selector(NSApplication.terminate(_:)), "q")
         }
         _ = menu("Archivo") { m in
             add(m, "Nuevo", #selector(NSDocumentController.newDocument(_:)), "n")

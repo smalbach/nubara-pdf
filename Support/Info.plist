@@ -2,10 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Editor PDF</string>
-  <key>CFBundleDisplayName</key><string>Editor PDF</string>
-  <key>CFBundleIdentifier</key><string>local.editorpdf.app</string>
-  <key>CFBundleExecutable</key><string>EditorPDF</string>
+  <key>CFBundleName</key><string>Nubara PDF</string>
+  <key>CFBundleDisplayName</key><string>Nubara PDF</string>
+  <key>CFBundleIdentifier</key><string>local.nubarapdf.app</string>
+  <key>CFBundleExecutable</key><string>NubaraPDF</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>

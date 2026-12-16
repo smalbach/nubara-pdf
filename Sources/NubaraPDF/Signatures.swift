@@ -10,7 +10,7 @@ final class SignatureStore: ObservableObject {
     struct Item: Identifiable { let url: URL; let asset: ImageAsset; var id: URL { url } }
     @Published private(set) var items: [Item] = []
 
-    private let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("EditorPDF/Firmas", isDirectory: true)
+    private let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("NubaraPDF/Firmas", isDirectory: true)
 
     private init() { reload() }
 

@@ -374,8 +374,8 @@ void MainWindow::buildMenus()
     view->addAction(act(tr("Ajustar al ancho"), "", QKeySequence("Ctrl+Alt+0"), [this] { canvas->fitWidth(); }));
 
     auto help = menuBar()->addMenu(tr("A&yuda"));
-    help->addAction(act(tr("Acerca de Editor PDF"), "", {}, [this] {
-        QMessageBox::about(this, tr("Acerca de Editor PDF"), tr("<h3>Editor PDF %1</h3><p>Edita textos, firma y organiza páginas de tus PDF, sin conexión a internet.</p><p>Hecho con Qt %2 (LGPL v3) y PDFium.</p>").arg(QApplication::applicationVersion(), qVersion()));
+    help->addAction(act(tr("Acerca de Nubara PDF"), "", {}, [this] {
+        QMessageBox::about(this, tr("Acerca de Nubara PDF"), tr("<h3>Nubara PDF %1</h3><p>Edita textos, firma y organiza páginas de tus PDF, sin conexión a internet.</p><p>Hecho con Qt %2 (LGPL v3) y PDFium.</p>").arg(QApplication::applicationVersion(), qVersion()));
     }, false));
 }
 
@@ -768,7 +768,7 @@ void MainWindow::refresh()
 
 void MainWindow::refreshTitle()
 {
-    setWindowTitle(doc ? (doc->path.isEmpty() ? tr("Sin título") : QFileInfo(doc->path).fileName()) + "[*] — Editor PDF" : "Editor PDF");
+    setWindowTitle(doc ? (doc->path.isEmpty() ? tr("Sin título") : QFileInfo(doc->path).fileName()) + "[*] — Nubara PDF" : "Nubara PDF");
     setWindowModified(doc && (m_passwordChanged || !doc->undo.isClean()));
 }
 
@@ -788,7 +788,7 @@ void MainWindow::setDocument(Document *d)
     canvas->setFocus();
 }
 
-void MainWindow::fail(const QString &message) { QMessageBox::warning(this, tr("Editor PDF"), message); }
+void MainWindow::fail(const QString &message) { QMessageBox::warning(this, tr("Nubara PDF"), message); }
 
 void MainWindow::pickColor(const QColor &now, const std::function<void(QColor)> &set)
 {
@@ -805,14 +805,14 @@ MainWindow *MainWindow::openPath(const QString &given, MainWindow *from)
         if (auto m = qobject_cast<MainWindow *>(w); m && m->doc && m->doc->path == path) { m->raise(); m->activateWindow(); return m; }
     QWidget *owner = from;
     QFile f(path);
-    if (!f.open(QIODevice::ReadOnly)) { QMessageBox::warning(owner, "Editor PDF", tr("No se pudo abrir “%1”. %2").arg(QFileInfo(path).fileName(), f.errorString())); return nullptr; }
+    if (!f.open(QIODevice::ReadOnly)) { QMessageBox::warning(owner, "Nubara PDF", tr("No se pudo abrir “%1”. %2").arg(QFileInfo(path).fileName(), f.errorString())); return nullptr; }
     const QByteArray bytes = f.readAll();
     QString password;
     std::optional<pdf::File> file;
     for (bool first = true; !file; first = false) {
         try { file = pdf::File(bytes, password.toUtf8()); }
         catch (const pdf::Error &e) {
-            if (e.kind == pdf::Error::Unreadable) { QMessageBox::warning(owner, "Editor PDF", tr("“%1” no es un PDF válido o está dañado.").arg(QFileInfo(path).fileName())); return nullptr; }
+            if (e.kind == pdf::Error::Unreadable) { QMessageBox::warning(owner, "Nubara PDF", tr("“%1” no es un PDF válido o está dañado.").arg(QFileInfo(path).fileName())); return nullptr; }
             // Respect files whose author forbids changes until the owner password is given.
             QString message = e.kind == pdf::Error::OwnerLocked ? tr("El autor no permite modificar este PDF. Escribe la contraseña de propietario para editarlo.") : tr("Este PDF está protegido. Escribe la contraseña para abrirlo.");
             if (!first && e.kind == pdf::Error::Locked) message = tr("Contraseña incorrecta.") + "\n" + message;
@@ -878,7 +878,7 @@ bool MainWindow::saveAs()
     if (p.isEmpty()) return false;
     if (QFileInfo(p).suffix().isEmpty()) {
         p += ".pdf";
-        if (QFile::exists(p) && QMessageBox::question(this, "Editor PDF", tr("“%1” ya existe. ¿Quieres reemplazarlo?").arg(QFileInfo(p).fileName())) != QMessageBox::Yes) return false;
+        if (QFile::exists(p) && QMessageBox::question(this, "Nubara PDF", tr("“%1” ya existe. ¿Quieres reemplazarlo?").arg(QFileInfo(p).fileName())) != QMessageBox::Yes) return false;
     }
     return writeTo(p);
 }
@@ -888,7 +888,7 @@ bool MainWindow::confirmClose()
     if (!doc) return true;
     canvas->finishEditing();
     if (!isWindowModified()) return true;
-    QMessageBox b(QMessageBox::Question, "Editor PDF", tr("¿Guardar los cambios antes de cerrar?"), QMessageBox::NoButton, this);
+    QMessageBox b(QMessageBox::Question, "Nubara PDF", tr("¿Guardar los cambios antes de cerrar?"), QMessageBox::NoButton, this);
     b.setInformativeText(tr("Si no los guardas, se perderán."));
     auto yes = b.addButton(tr("Guardar"), QMessageBox::AcceptRole), no = b.addButton(tr("No guardar"), QMessageBox::DestructiveRole);
     b.setEscapeButton(b.addButton(tr("Cancelar"), QMessageBox::RejectRole));

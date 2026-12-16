@@ -1,4 +1,4 @@
-# Editor PDF
+# Nubara PDF
 
 Edita archivos PDF de forma sencilla, sin conexión a internet y sin cuentas. Es una app nativa en cada sistema:
 
@@ -20,10 +20,10 @@ Edita archivos PDF de forma sencilla, sin conexión a internet y sin cuentas. Es
 
 Descarga el archivo de tu sistema en la sección *Releases*:
 
-- **Windows**: `EditorPDF-…-Windows-x64.exe` (instalador) o `.zip` (portátil: abre `bin\editorpdf.exe`).
-- **Debian 13, Ubuntu 25.04 o posteriores**: `editorpdf_….deb`.
-- **Otros Linux** (desde Ubuntu 22.04): `EditorPDF-…-Linux-….tar.gz`; abre `bin/editorpdf`. Necesita `libxcb-cursor0`.
-- **macOS**: `EditorPDF-macOS.zip`.
+- **Windows**: `NubaraPDF-…-Windows-x64.exe` (instalador) o `.zip` (portátil: abre `bin\nubarapdf.exe`).
+- **Debian 13, Ubuntu 25.04 o posteriores**: `nubarapdf_….deb`.
+- **Otros Linux** (desde Ubuntu 22.04): `NubaraPDF-…-Linux-….tar.gz`; abre `bin/nubarapdf`. Necesita `libxcb-cursor0`.
+- **macOS**: `NubaraPDF-macOS.zip`.
 
 Los programas no llevan firma de desarrollador, así que Windows y macOS muestran un aviso la primera vez. En macOS: Ajustes del Sistema > Privacidad y seguridad > Abrir igualmente. En Windows: Más información > Ejecutar de todas formas.
 
@@ -31,7 +31,7 @@ Los programas no llevan firma de desarrollador, así que Windows y macOS muestra
 
 **macOS** (bastan las Command Line Tools):
 
-    ./build.sh      # crea "build/Editor PDF.app"
+    ./build.sh      # crea "build/Nubara PDF.app"
     ./test.sh       # pruebas del motor
 
 **Windows y Linux** (Qt 6.5 o posterior con el módulo Qt Pdf, CMake y un compilador de C++ 20):
@@ -42,12 +42,12 @@ Los programas no llevan firma de desarrollador, así que Windows y macOS muestra
 
 **Paquete .deb, con Docker**:
 
-    docker build -t editorpdf-qt qt
-    docker run --rm -v "$PWD:/src:ro" -v "$PWD/build:/out" editorpdf-qt bash /src/qt/packaging/deb.sh
+    docker build -t nubarapdf-qt qt
+    docker run --rm -v "$PWD:/src:ro" -v "$PWD/build:/out" nubarapdf-qt bash /src/qt/packaging/deb.sh
 
 La interfaz se prueba sola con eventos simulados:
 
-    editorpdf --selftest entrada.pdf imagen.png carpeta_salida
+    nubarapdf --selftest entrada.pdf imagen.png carpeta_salida
 
 GitHub Actions compila y prueba los tres sistemas con cada cambio. Al subir una etiqueta `v1.0.0` publica los instaladores.
 

@@ -10,10 +10,10 @@ int selfTest(const QStringList &args);
 int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
-    QApplication::setApplicationName("EditorPDF");
-    QApplication::setApplicationDisplayName("Editor PDF");
-    QApplication::setApplicationVersion(EDITORPDF_VERSION);
-    QApplication::setDesktopFileName("editorpdf");
+    QApplication::setApplicationName("NubaraPDF");
+    QApplication::setApplicationDisplayName("Nubara PDF");
+    QApplication::setApplicationVersion(NUBARAPDF_VERSION);
+    QApplication::setDesktopFileName("nubarapdf");
     QApplication::setWindowIcon(appIcon());
     pdf::renderPdf = renderFirstPage;
 

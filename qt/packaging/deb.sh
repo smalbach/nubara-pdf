@@ -7,5 +7,5 @@ cmake --build /tmp/build
 ctest --test-dir /tmp/build --output-on-failure
 (cd /tmp/build && cpack)
 apt-get install -y --no-install-recommends /tmp/build/*.deb
-xvfb-run -a -s "-screen 0 1400x1000x24" editorpdf --selftest /src/qt/tests/data/contrato.pdf /src/qt/tests/data/firma.png /tmp/capturas
+xvfb-run -a -s "-screen 0 1400x1000x24" nubarapdf --selftest /src/qt/tests/data/contrato.pdf /src/qt/tests/data/firma.png /tmp/capturas
 cp /tmp/build/*.deb /out/

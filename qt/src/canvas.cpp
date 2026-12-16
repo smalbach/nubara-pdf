@@ -607,7 +607,7 @@ void Canvas::copy()
         auto m = new QMimeData;
         if (auto t = e->as<TextBox>()) m->setText(t->text);
         if (auto a = e->as<AssetPtr>()) m->setImageData((*a)->image);
-        m->setData("application/x-editorpdf-element", e->id.toByteArray());
+        m->setData("application/x-nubarapdf-element", e->id.toByteArray());
         s_clipboard = e;
         QApplication::clipboard()->setMimeData(m);
     } else if (m_textPage >= 0 && !m_selectedText.isEmpty()) QApplication::clipboard()->setText(m_selectedText);
@@ -618,7 +618,7 @@ void Canvas::paste()
     const QMimeData *m = QApplication::clipboard()->mimeData();
     const int page = doc->currentPage;
     if (!m) return;
-    if (s_clipboard && m->data("application/x-editorpdf-element") == s_clipboard->id.toByteArray()) {
+    if (s_clipboard && m->data("application/x-nubarapdf-element") == s_clipboard->id.toByteArray()) {
         Element e = *s_clipboard;
         e.id = QUuid::createUuid();
         e.center += QPointF(14, -14);

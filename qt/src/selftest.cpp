@@ -1,4 +1,4 @@
-// `editorpdf --selftest in.pdf image.png folder` drives the real window with synthetic events. Used by the automatic builds.
+// `nubarapdf --selftest in.pdf image.png folder` drives the real window with synthetic events. Used by the automatic builds.
 #include "mainwindow.h"
 #include "render.h"
 #include "signature.h"
@@ -36,7 +36,7 @@ int selfTest(const QStringList &a)
 {
     if (a.size() < 5) return 2;
     // Never touch the settings or signatures of the person running it.
-    QApplication::setApplicationName("EditorPDF-selftest");
+    QApplication::setApplicationName("NubaraPDF-selftest");
     QSettings().clear();
     QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).removeRecursively();
     const QString pdf = a[2], image = a[3];

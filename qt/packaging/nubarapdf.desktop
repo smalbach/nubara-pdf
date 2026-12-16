@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=Editor PDF
+Name=Nubara PDF
 GenericName=PDF editor
 GenericName[es]=Editor de PDF
 Comment=Edit text, sign and organize the pages of PDF files
 Comment[es]=Edita textos, firma y organiza páginas de archivos PDF
-Exec=editorpdf %F
-Icon=editorpdf
+Exec=nubarapdf %F
+Icon=nubarapdf
 Terminal=false
 Categories=Office;Viewer;
 MimeType=application/pdf;
