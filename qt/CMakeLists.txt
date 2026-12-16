@@ -33,7 +33,10 @@ enable_testing()
 add_executable(core_tests tests/core_tests.cpp)
 target_link_libraries(core_tests PRIVATE core Qt6::Pdf)
 add_test(NAME core COMMAND core_tests)
-set_tests_properties(core PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+if(NOT WIN32)
+  # On Windows this platform has no fonts.
+  set_tests_properties(core PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
 
 # Installation. Windows and the portable Linux build carry their own Qt libraries; Linux packages use those of the system.
 option(BUNDLE_QT "Copy the Qt libraries next to the program" ${WIN32})

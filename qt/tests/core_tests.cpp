@@ -10,6 +10,12 @@
 
 using namespace pdf;
 
+#ifdef Q_OS_WIN
+static const char *const Sans = "Arial", *const Serif = "Times New Roman", *const SerifTag = "Times";
+#else
+static const char *const Sans = "Liberation Sans", *const Serif = "Liberation Serif", *const SerifTag = "Serif";
+#endif
+
 static int failures = 0;
 #define CHECK(x) do { if (!(x)) { ++failures; std::printf("FAIL %s:%d  %s\n", __func__, __LINE__, #x); } } while (0)
 
@@ -28,7 +34,7 @@ static QByteArray makePdf(int pages, const std::function<void(int, QPainter &)> 
     return b.data();
 }
 
-static void text(QPainter &p, double x, double yFromBottom, const QString &s, const char *family = "Liberation Sans", int size = 14)
+static void text(QPainter &p, double x, double yFromBottom, const QString &s, const char *family = Sans, int size = 14)
 {
     QFont f(family);
     f.setPixelSize(size);
@@ -65,10 +71,10 @@ static TextRun find(const File &f, const QString &prefix)
 
 static void runs()
 {
-    File f(makePdf(1, [](int, QPainter &p) { p.setPen(Qt::red); text(p, 50, 200, "Factura número 123", "Liberation Serif", 18); text(p, 300, 200, "Total"); }));
+    File f(makePdf(1, [](int, QPainter &p) { p.setPen(Qt::red); text(p, 50, 200, "Factura número 123", Serif, 18); text(p, 300, 200, "Total"); }));
     const TextRun r = find(f, "Factura");
     CHECK(r.text == "Factura número 123");
-    CHECK(std::abs(r.fontSize - 18) < 0.1 && r.fontName.contains("Serif") && r.color == QColor(Qt::red));
+    CHECK(std::abs(r.fontSize - 18) < 0.1 && r.fontName.contains(SerifTag) && r.color == QColor(Qt::red));
     CHECK(std::abs(r.baseline.x() - 50) < 1 && std::abs(r.baseline.y() - 200) < 0.6);
     CHECK(find(f, "Total").text == "Total");
 }
