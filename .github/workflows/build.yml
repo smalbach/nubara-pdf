@@ -46,9 +46,15 @@ jobs:
         working-directory: build
       - name: Probar el programa ya empaquetado, sin el Qt del sistema
         run: |
-          unzip -q build/EditorPDF-*.zip -d portable
+          mkdir portable && (cd portable && cmake -E tar xf ../build/EditorPDF-*.zip)
+          ls portable/*/bin/{msvcp140,vcruntime140,vcruntime140_1,Qt6Pdf}.dll
           env -u QT_PLUGIN_PATH -u QT_ROOT_DIR PATH=/usr/bin:/c/Windows/System32 ./portable/*/bin/editorpdf.exe --selftest qt/tests/data/contrato.pdf qt/tests/data/firma.png capturas2 | tee prueba2.txt
           grep "self-test passed" prueba2.txt
+      - name: Probar el instalador
+        run: |
+          MSYS_NO_PATHCONV=1 ./build/EditorPDF-*.exe /S '/D=C:\EditorPDF'
+          env -u QT_PLUGIN_PATH -u QT_ROOT_DIR PATH=/usr/bin:/c/Windows/System32 /c/EditorPDF/bin/editorpdf.exe --selftest qt/tests/data/contrato.pdf qt/tests/data/firma.png capturas3 | tee prueba3.txt
+          grep "self-test passed" prueba3.txt
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: "build/EditorPDF-*.*", if-no-files-found: error }
 
