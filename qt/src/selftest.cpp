@@ -12,8 +12,11 @@
 #include <QPdfSelection>
 #include <QElapsedTimer>
 #include <QSettings>
+#include <QMessageBox>
 #include <QStandardPaths>
+#include <QTimer>
 #include <cstdio>
+#include <cstdlib>
 
 static int failures = 0;
 static void check(bool ok, const QString &what)
@@ -39,6 +42,12 @@ int selfTest(const QStringList &a)
     const QString pdf = a[2], image = a[3];
     const QDir out(a[4]);
     out.mkpath(".");
+    // An unexpected dialog would wait for an answer forever.
+    QTimer::singleShot(180000, qApp, [] {
+        auto box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+        check(false, "tiempo agotado" + (box ? ": " + box->text() : QString()));
+        std::_Exit(1);
+    });
 
     auto empty = new MainWindow;
     empty->show();
@@ -156,6 +165,7 @@ int selfTest(const QStringList &a)
     QFile s(saved);
     check(s.open(QIODevice::ReadOnly), "leer lo guardado");
     const QByteArray bytes = s.readAll();
+    s.close(); // Windows does not replace a file that is open.
     const auto again = reopen(bytes);
     check(again->d.pageCount() == 9, "guardado reabre");
     Document check2{pdf::File(bytes)};
@@ -191,7 +201,7 @@ int selfTest(const QStringList &a)
     check(m->selectedElement() && std::abs(m->selectedElement()->size.width() - 170) < 1, "firma colocada");
     QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).removeRecursively();
     // Saving leaves nothing to ask about when closing.
-    w->writeTo(saved);
+    check(w->writeTo(saved), "guardar encima");
     w->close();
     std::printf(failures ? "%d failures\n" : "self-test passed\n", failures);
     return failures ? 1 : 0;

@@ -13,6 +13,7 @@ permissions:
 jobs:
   macos:
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - run: ./test.sh
@@ -23,6 +24,7 @@ jobs:
 
   windows:
     runs-on: windows-2022
+    timeout-minutes: 45
     defaults:
       run: { shell: bash }
     steps:
@@ -52,6 +54,7 @@ jobs:
 
   linux-portable:
     runs-on: ubuntu-22.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y ninja-build xvfb libgl1-mesa-dev libcups2-dev libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 libxcb-image0 libxcb-render-util0 fonts-liberation
@@ -71,6 +74,7 @@ jobs:
 
   linux-deb:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t editorpdf-qt qt
@@ -82,13 +86,25 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [macos, windows, linux-portable, linux-deb]
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with: { path: archivos }
-      - run: gh release create "$TAG" --repo "$REPO" --title "Editor PDF $TAG" --generate-notes archivos/macos/* archivos/windows/*.exe archivos/windows/*.zip archivos/linux-portable/* archivos/linux-deb/*
+      - run: gh release create "$TAG" --repo "$REPO" --title "Editor PDF $TAG" --notes "$NOTES" archivos/macos/* archivos/windows/*.exe archivos/windows/*.zip archivos/linux-portable/* archivos/linux-deb/*
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
+          NOTES: |
+            Editor de PDF nativo para macOS, Windows y Linux: cambia textos, firma con imágenes, quita y ordena páginas, censura, rellena formularios y más. Funciona sin conexión a internet.
+
+            | Sistema | Archivo |
+            |---|---|
+            | macOS (Apple Silicon e Intel) | `EditorPDF-macOS.zip` |
+            | Windows x64 | `.exe` (instalador) o `.zip` (sin instalar) |
+            | Debian 13, Ubuntu 25.04 o posteriores | `.deb` |
+            | Otros Linux x86_64 (desde Ubuntu 22.04) | `.tar.gz` |
+
+            Los programas no están firmados con certificado de Apple ni de Microsoft, así que el sistema muestra un aviso la primera vez que se abren. El [README](https://github.com/${{ github.repository }}#readme) explica cómo instalarlos.
